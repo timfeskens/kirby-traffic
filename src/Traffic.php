@@ -6,6 +6,7 @@ namespace TimFeskens\Traffic;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Kirby\Cms\App;
 use PDO;
 
 /** Cookie-free daily counters: never stores an IP, user agent, or visitor ID. */
@@ -28,7 +29,7 @@ final class Traffic
         ))));
     }
 
-    /** Only count public HTML requests, not editors or known bots. */
+    /** Only count eligible public GET requests. */
     public static function eligible(array $server, array $hosts, bool $authenticated): bool
     {
         $host = strtolower($server['HTTP_HOST'] ?? '');
@@ -73,9 +74,30 @@ final class Traffic
             'medium' => self::label($query['utm_medium'] ?? null) ?: ($host && !$internal ? 'referral' : ''),
             'campaign' => self::label($query['utm_campaign'] ?? null),
             'referrer' => $internal ? '' : $host,
-            // Supplied by Kirby's page model, never the raw request/query string.
+            // Supplied by the page model or a configured route, never the raw request URL.
             'path' => substr('/' . ltrim($path, '/'), 0, 255),
         ];
+    }
+
+    public static function recordRequest(App $kirby, string $path): void
+    {
+        try {
+            if ($kirby->option('timfeskens.traffic.enabled') !== true) {
+                return;
+            }
+            $hosts = $kirby->option('timfeskens.traffic.hosts', []);
+            if (!self::eligible($_SERVER, $hosts, $kirby->user() !== null)) {
+                return;
+            }
+
+            self::record(
+                $kirby->root('logs') . '/traffic/views.sqlite',
+                self::dimensions($_GET, $_SERVER['HTTP_REFERER'] ?? '', $path, $hosts),
+                $kirby->option('timfeskens.traffic.timezone', 'Europe/Amsterdam')
+            );
+        } catch (\Throwable) {
+            // Analytics must not interrupt the response.
+        }
     }
 
     private static function day(string $timezone): string

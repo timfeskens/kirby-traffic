@@ -65,17 +65,19 @@ and the production collection allowlist remain distinct.
 ## Attribution and privacy
 
 Example: `https://example.com/?utm_source=newsletter&utm_medium=email&utm_campaign=autumn`.
-Reports show page views by source/medium, campaign + landing page, referring
-hostname, page and day. Use short non-personal slug labels: letters, numbers,
+Reports show visits by source/medium, campaign and path, referring hostname,
+path and day. Use short non-personal slug labels: letters, numbers,
 dots, underscores and hyphens, up to 80 characters. Unknown query parameters are
 ignored. Referrers retain only a hostname, never a path or query string.
 
-- Page views, **not unique visitors or sessions**; reloads count again.
+- Page views and explicitly tracked redirect clicks, **not unique visitors or
+  sessions**; reloads count again.
 - No cookies, browser storage, IP addresses, stored user agents or visitor IDs.
 - UTMs apply only to the opened URL, not later navigation. Internal referrals
   show `(intern)` and missing sources show `(direct)`.
-- Logged-in editors, non-GET requests, errors, non-HTML responses, known bots,
-  Do Not Track and Global Privacy Control requests are excluded.
+- Logged-in editors, non-GET requests, known bots, Do Not Track and Global
+  Privacy Control requests are excluded. The page-render hook only tracks
+  successful HTML pages.
 - To test your own link, use a private browser without a Panel session and with
   DNT/GPC off. The report is a snapshot, not a real-time feed.
 - Server/CDN full-page caches that bypass Kirby rendering also bypass tracking.
@@ -83,6 +85,11 @@ ignored. Referrers retain only a hostname, never a path or query string.
 - 180-day retention, at most 2,000 new dimension combinations per day. At capacity
   existing counters still increment; new combinations are dropped. Tables show
   up to 100 groups; daily reports show the whole selected period.
+
+To count a redirect click, call `Traffic::recordRequest($kirby, '/download')`
+in your redirect route before returning its response. Pass a fixed, configured
+path. Return a temporary redirect with `Cache-Control: no-store` so repeat
+requests can reach Kirby. Tracking errors do not interrupt the redirect.
 
 ## Storage, deployment and migration
 

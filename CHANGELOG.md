@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 — 2026-12-12
+
+- Share request tracking with explicitly configured redirect routes.
+- Report page views and tracked redirect clicks as visits without changing stored counters.
+
 ## 0.2.1 — 2026-12-12
 
 - Use Kirby's native Page/URL link field for one campaign destination.

@@ -14,19 +14,12 @@ Kirby::plugin('timfeskens/traffic', [
         'page.render:after' => function ($page, $contentType, $html) {
             $kirby = kirby();
             try {
-                $hosts = Traffic::hosts($kirby->option('timfeskens.traffic.hosts', []));
-                if ($kirby->option('timfeskens.traffic.enabled') !== true
-                    || $page->isErrorPage() || !$page->isPublished()
+                if ($page->isErrorPage() || !$page->isPublished()
                     || !in_array($contentType, [null, 'html'], true)
-                    || $kirby->response()->code() >= 300
-                    || !Traffic::eligible($_SERVER, $hosts, $kirby->user() !== null)) {
+                    || $kirby->response()->code() >= 300) {
                     return $html;
                 }
-                Traffic::record(
-                    $kirby->root('logs') . '/traffic/views.sqlite',
-                    Traffic::dimensions($_GET, $_SERVER['HTTP_REFERER'] ?? '', $page->isHomePage() ? '/' : $page->id(), $hosts),
-                    $kirby->option('timfeskens.traffic.timezone', 'Europe/Amsterdam')
-                );
+                Traffic::recordRequest($kirby, $page->isHomePage() ? '/' : $page->id());
             } catch (\Throwable) {
                 // Analytics must never break page rendering or retry a failed write.
             }

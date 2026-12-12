@@ -82,7 +82,7 @@ const { spawn } = require('node:child_process');
       assert.equal(await page.getByRole('button', {name: 'URL kopiëren', exact: true}).isEnabled(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Panel ${width}px has no document overflow`);
       await page.locator('details > summary').click();
-      for (const title of ['Bronnen & media', 'Campagnes en landingspagina’s', 'Verwijzende websites', 'Pagina’s', 'Per dag']) {
+      for (const title of ['Bronnen & media', 'Campagnes en bestemmingen', 'Verwijzende websites', 'Pagina’s en doorkliks', 'Per dag']) {
         const region = page.getByRole('region', {name: title, exact: true});
         await region.scrollIntoViewIfNeeded();
         assert.equal(await region.getAttribute('tabindex'), '0', 'Tables are keyboard-scrollable');
