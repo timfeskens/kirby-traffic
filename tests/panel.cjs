@@ -31,10 +31,12 @@ const { spawn } = require('node:child_process');
     await page.goto(`${base}/panel/traffic-deprecated`);
     await page.getByRole('heading', {name: 'Verkeer', exact: true}).waitFor();
     await page.waitForURL('**/panel/traffic');
+    const destination = page.locator('.k-link-field input[type="url"]');
+    assert.equal(await page.getByLabel('Campagne-URL', {exact: true}).inputValue(), base + '/');
+    await destination.fill('https://example.test/?keep=yes&utm_source=old#details');
     await page.getByLabel('Bron (utm_source)', {exact: true}).fill('newsletter');
     await page.getByLabel('Medium (utm_medium)', {exact: true}).fill('email');
     await page.getByLabel('Campagne (utm_campaign)', {exact: true}).fill('winter-2026');
-    await page.getByLabel('Bestemmings-URL', {exact: true}).fill('https://example.test/?keep=yes&utm_source=old#details');
     const generated = new URL(await page.getByLabel('Campagne-URL', {exact: true}).inputValue());
     assert.equal(generated.searchParams.get('keep'), 'yes');
     assert.equal(generated.searchParams.get('utm_source'), 'newsletter');
@@ -42,13 +44,14 @@ const { spawn } = require('node:child_process');
     await page.getByLabel('Bron (utm_source)', {exact: true}).fill('private@example.test');
     assert.equal(await page.getByLabel('Campagne-URL', {exact: true}).inputValue(), '');
     await page.getByLabel('Bron (utm_source)', {exact: true}).fill('newsletter');
-    await page.getByLabel('Pagina kiezen', {exact: true}).selectOption({label: 'Basis-URL van de website'});
-    await page.waitForFunction(() => document.querySelectorAll('#traffic-page option').length > 1);
-    assert.equal(await page.getByText('Pagina’s laden is mislukt.', {exact: false}).count(), 0);
-    const option = page.locator('#traffic-page option').nth(1);
-    const pageUrl = await option.getAttribute('value');
-    await page.getByLabel('Pagina kiezen', {exact: true}).selectOption(pageUrl);
-    assert.equal(new URL(await page.getByLabel('Campagne-URL', {exact: true}).inputValue()).pathname, new URL(pageUrl).pathname);
+    for (const label of ['Bron (utm_source)', 'Medium (utm_medium)', 'Campagne (utm_campaign)']) await page.getByLabel(label, {exact:true}).fill('');
+    assert.equal(await page.getByLabel('Campagne-URL', {exact:true}).inputValue(), 'https://example.test/?keep=yes#details');
+    await page.getByLabel('Medium (utm_medium)', {exact:true}).fill('email');
+    assert.equal(new URL(await page.getByLabel('Campagne-URL', {exact:true}).inputValue()).searchParams.get('utm_medium'), 'email');
+    await page.locator('.k-link-input-toggle').click();
+    await page.getByRole('button', {name:'Pagina', exact:true}).click();
+    await page.getByText('Campaign page', {exact:true}).click();
+    await page.waitForFunction(() => document.querySelector('#traffic-result').value.includes('/campaign-page'));
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.getByRole('button', {name: 'URL kopiëren', exact: true}).click();
     await page.getByRole('status').filter({hasText: 'URL gekopieerd.'}).waitFor();
@@ -67,13 +70,19 @@ const { spawn } = require('node:child_process');
     }
     for (const width of [1440, 390, 375]) {
       await page.setViewportSize({width, height: 1000});
+      assert.equal(await page.locator('.traffic-period button').count(), 1);
+      if (width === 1440) {
+        const tops = await page.locator('.traffic-period > *').evaluateAll(elements => elements.map(el => { const r = el.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }));
+        assert.equal(new Set(tops).size, 1, 'Periods and refresh share one desktop line');
+      }
       await page.getByLabel('Bron (utm_source)', {exact: true}).fill('newsletter');
       await page.getByLabel('Medium (utm_medium)', {exact: true}).fill('email');
       await page.getByLabel('Campagne (utm_campaign)', {exact: true}).fill('winter-2026');
       await page.getByRole('button', {name: 'URL kopiëren', exact: true}).scrollIntoViewIfNeeded();
       assert.equal(await page.getByRole('button', {name: 'URL kopiëren', exact: true}).isEnabled(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Panel ${width}px has no document overflow`);
-      for (const title of ['Bronnen & media', 'UTM-campagnes & landingspagina’s', 'Verwijzende websites', 'Pagina’s', 'Per dag']) {
+      await page.locator('details > summary').click();
+      for (const title of ['Bronnen & media', 'Campagnes en landingspagina’s', 'Verwijzende websites', 'Pagina’s', 'Per dag']) {
         const region = page.getByRole('region', {name: title, exact: true});
         await region.scrollIntoViewIfNeeded();
         assert.equal(await region.getAttribute('tabindex'), '0', 'Tables are keyboard-scrollable');
@@ -83,6 +92,7 @@ const { spawn } = require('node:child_process');
         assert.equal(await region.locator('tbody td').last().innerText(), '1', 'Rightmost count remains accessible');
         await region.evaluate(el => { el.scrollLeft = 0; });
       }
+      await page.locator('details > summary').click();
       if (process.env.TRAFFIC_SCREENSHOTS) {
         fs.mkdirSync(process.env.TRAFFIC_SCREENSHOTS, {recursive: true});
         await page.screenshot({path: path.join(process.env.TRAFFIC_SCREENSHOTS, `traffic-${width}.png`), fullPage: true});

@@ -50,6 +50,11 @@ final class Traffic
             ? strtolower($value) : '';
     }
 
+    public static function website(string $host): string
+    {
+        return preg_replace('/^www\./', '', strtolower($host));
+    }
+
     public static function dimensions(array $query, string $referrer, string $path, array $hosts): array
     {
         $origin = parse_url(substr($referrer, 0, 2048));
@@ -60,7 +65,8 @@ final class Traffic
         }
         // Match HTTP_HOST's explicit port when sites use a non-default port.
         $authority = $host . (isset($origin['port']) ? ':' . $origin['port'] : '');
-        $internal = in_array($authority, self::hosts($hosts), true);
+        $internal = in_array(self::website($authority), array_map(self::website(...), self::hosts($hosts)), true);
+        $host = self::website($host);
         $source = self::label($query['utm_source'] ?? null);
         return [
             'source' => $source ?: ($internal ? '(intern)' : ($host ?: '(direct)')),
@@ -131,6 +137,7 @@ final class Traffic
         try {
             $db = self::connect($file);
             $db->exec('PRAGMA query_only=ON');
+            $db->sqliteCreateFunction('website', self::website(...), 1);
             $end = self::day($timezone);
             $start = (new DateTimeImmutable($end))->modify('-' . ($days - 1) . ' days')->format('Y-m-d');
             $range = [$start, $end];
@@ -140,10 +147,10 @@ final class Traffic
             $report['total'] = (int)$totals['total'];
             $report['tagged'] = (int)$totals['tagged'];
             foreach ([
-                'sources' => "SELECT source, medium, SUM(views) AS views FROM views WHERE day BETWEEN ? AND ? GROUP BY source, medium ORDER BY views DESC, source LIMIT 100",
-                'campaigns' => "SELECT campaign, source, medium, path, SUM(views) AS views FROM views WHERE day BETWEEN ? AND ? AND campaign<>'' GROUP BY campaign, source, medium, path ORDER BY views DESC, campaign LIMIT 100",
+                'sources' => "SELECT CASE WHEN source=referrer AND medium='referral' THEN website(source) ELSE source END AS source, medium, SUM(views) AS views FROM views WHERE day BETWEEN ? AND ? GROUP BY 1, 2 ORDER BY views DESC, source LIMIT 100",
+                'campaigns' => "SELECT campaign, CASE WHEN source=referrer AND medium='referral' THEN website(source) ELSE source END AS source, medium, path, SUM(views) AS views FROM views WHERE day BETWEEN ? AND ? AND campaign<>'' GROUP BY 1, 2, 3, 4 ORDER BY views DESC, campaign LIMIT 100",
                 'pages' => 'SELECT path, SUM(views) AS views FROM views WHERE day BETWEEN ? AND ? GROUP BY path ORDER BY views DESC, path LIMIT 100',
-                'referrers' => "SELECT referrer, SUM(views) AS views FROM views WHERE day BETWEEN ? AND ? AND referrer<>'' GROUP BY referrer ORDER BY views DESC, referrer LIMIT 100",
+                'referrers' => "SELECT website(referrer) AS referrer, SUM(views) AS views FROM views WHERE day BETWEEN ? AND ? AND referrer<>'' GROUP BY 1 ORDER BY views DESC, referrer LIMIT 100",
                 'daily' => 'SELECT day, SUM(views) AS views FROM views WHERE day BETWEEN ? AND ? GROUP BY day ORDER BY day',
             ] as $key => $sql) {
                 $query = $db->prepare($sql);

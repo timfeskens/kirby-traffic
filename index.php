@@ -64,11 +64,16 @@ Kirby::plugin('timfeskens/traffic', [
         },
     ],
     'api' => ['routes' => [[
-        'pattern' => 'traffic/pages',
-        'method' => 'GET',
+        'pattern' => 'traffic/destination',
+        'method' => 'POST',
         'action' => function () {
             if (!Traffic::isAdmin(kirby()->user())) throw new PermissionException();
-            return kirby()->site()->index()->published()->filter(fn ($page) => $page->permissions()->can('read') && !$page->isErrorPage())->values(fn ($page) => ['text' => $page->title()->value(), 'value' => $page->url()]);
+            $value = kirby()->request()->get('value');
+            $page = is_string($value) && str_starts_with($value, 'page://') ? kirby()->page($value) : null;
+            if (!$page || !$page->isPublished() || $page->isErrorPage() || !$page->permissions()->can('read')) {
+                throw new \Kirby\Exception\InvalidArgumentException('Kies een gepubliceerde pagina.');
+            }
+            return ['url' => $page->url()];
         },
     ]]],
 ]);

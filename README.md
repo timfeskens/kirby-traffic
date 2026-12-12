@@ -45,12 +45,22 @@ enforce administrator access. No public reporting API is exposed.
 
 ### Campaign URL generator
 
-Select the website's base URL or a published page, or enter an HTTP(S) destination.
-Enter `utm_source`, `utm_medium` and `utm_campaign`, then copy the generated URL.
+Use Kirby's native **Bestemming** link field to select a published page or enter an
+HTTP(S) URL. The homepage is the default. `utm_source`, `utm_medium` and
+`utm_campaign` are independently optional; examples explain each field. With all
+tags empty, the result is an ordinary link. Paste an existing campaign URL to edit
+its tags; clearing a field removes that tag. Copy the generated URL when ready.
 The generator keeps unrelated query parameters and fragments and replaces existing
 values for these three tags. Tags follow the tracking label rules; never include
 personal data. Clipboard failures leave the URL available for manual copying.
-The administrator-only page list excludes drafts and unreadable pages.
+Page references resolve through an administrator-only endpoint that rejects drafts,
+error pages and unreadable pages. No page content is changed or saved.
+
+**Bronnen & media** summarizes attribution. **Verwijzende websites** is collapsed
+because ordinary referral traffic overlaps; it remains useful when the browser's
+referrer differs from a UTM source. Referral hosts with and without `www.` merge
+before ranking, including historical rows. Other subdomains, explicit UTM labels
+and the production collection allowlist remain distinct.
 
 ## Attribution and privacy
 

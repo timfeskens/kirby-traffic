@@ -33,7 +33,7 @@ $kirby = new Kirby\Cms\App([
     'site' => ['content' => ['title' => 'Fictional traffic tests'], 'children' => [
         ['slug' => 'home', 'content' => ['title' => 'Home']],
         ['slug' => 'error', 'content' => ['title' => 'Error']],
-        ['slug' => 'campaign-page', 'num' => 1, 'content' => ['title' => 'Campaign page']],
+        ['slug' => 'campaign-page', 'num' => 1, 'content' => ['title' => 'Campaign page', 'uuid' => 'campaignfixture1']],
     ]],
 ]);
 $kirby->impersonate('traffic-test');

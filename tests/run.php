@@ -39,6 +39,8 @@ check(Traffic::dimensions([], 'https://example.test/projects', '/', $hosts)['sou
 check(Traffic::dimensions([], 'http://example.test:8000/projects', '/', ['example.test:8000'])['source'] === '(intern)', 'Internal source on explicit port');
 check(Traffic::dimensions([], '', '/', $hosts)['source'] === '(direct)', 'Missing referrer is direct');
 check(Traffic::dimensions([], 'javascript:alert(1)', '/', $hosts)['referrer'] === '', 'Reject invalid referrer scheme');
+check(Traffic::dimensions([], 'https://www.example.test/projects', '/', ['example.test'])['source'] === '(intern)', 'WWW alias is internal without broadening collection allowlist');
+check(Traffic::dimensions([], 'https://www.external.test/', '/', $hosts)['source'] === 'external.test', 'Referral host strips www');
 $directory = sys_get_temp_dir() . '/kirby-traffic-test-' . bin2hex(random_bytes(8));
 $file = $directory . '/views.sqlite';
 try {
@@ -75,6 +77,13 @@ try {
     Traffic::record($utc, $dimensions, 'UTC');
     check(Traffic::report($utc, 7, 'UTC')['daily'][0]['day'] === gmdate('Y-m-d'), 'Configurable timezone applies to recording and reporting');
     check(Traffic::report($utc, 7, 'not-a-timezone')['error'], 'Invalid timezone produces a safe error');
+    $aliases = $directory . '/aliases.sqlite';
+    foreach (['www.external.test', 'external.test'] as $host) Traffic::record($aliases, ['source'=>$host, 'medium'=>'referral', 'campaign'=>'', 'referrer'=>$host, 'path'=>'/']);
+    Traffic::record($aliases, ['source'=>'www.named-campaign', 'medium'=>'email', 'campaign'=>'', 'referrer'=>'www.external.test', 'path'=>'/']);
+    $merged = Traffic::report($aliases, 7);
+    check($merged['sources'][0]['source'] === 'external.test' && $merged['sources'][0]['views'] === 2, 'Historical WWW sources merge before ranking');
+    check(count($merged['referrers']) === 1 && $merged['referrers'][0]['views'] === 3, 'Historical WWW referrers merge without rewriting data');
+    check($merged['sources'][1]['source'] === 'www.named-campaign', 'Explicit UTM labels remain unchanged');
 } finally {
     foreach (glob($directory . '/*') ?: [] as $temporary) unlink($temporary);
     if (is_dir($directory)) rmdir($directory);

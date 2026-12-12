@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-12-12
+
+- Use Kirby's native Page/URL link field for one campaign destination.
+- Make all UTM tags optional and explain each with examples; preserve pasted tags for editing.
+- Merge www/non-www referral websites, including historical reports, without changing stored counters or explicit UTM labels.
+- Put periods and refresh in one wrapping toolbar; collapse referral details and remove repetitive empty states.
+
 ## 0.2.0 — 2026-12-12
 
 - Restore **Verkeer** at `/panel/traffic` without a deprecated label; redirect the former route.
