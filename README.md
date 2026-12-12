@@ -13,7 +13,7 @@ Add this VCS repository to your project's `composer.json`:
   "repositories": [
     {"type": "vcs", "url": "https://github.com/timfeskens/kirby-traffic"}
   ],
-  "require": {"timfeskens/kirby-traffic": "^0.1"}
+  "require": {"timfeskens/kirby-traffic": "^0.2"}
 }
 ```
 
@@ -42,6 +42,15 @@ Set `enabled` to `false` to stop collection without deleting reports.
 Open **Verkeer** as an administrator. Choose 7, 30 or 90 days and use
 **Vernieuwen** to load fresh totals. Menu visibility and the report action both
 enforce administrator access. No public reporting API is exposed.
+
+### Campaign URL generator
+
+Select the website's base URL or a published page, or enter an HTTP(S) destination.
+Enter `utm_source`, `utm_medium` and `utm_campaign`, then copy the generated URL.
+The generator keeps unrelated query parameters and fragments and replaces existing
+values for these three tags. Tags follow the tracking label rules; never include
+personal data. Clipboard failures leave the URL available for manual copying.
+The administrator-only page list excludes drafts and unreadable pages.
 
 ## Attribution and privacy
 
@@ -78,9 +87,9 @@ When migrating the former `timfs/traffic` plugin, remove its code to avoid
 duplicate counting, replace `timfs.traffic.*` config keys with
 `timfeskens.traffic.*`, and retain the existing logs mount. The database path and
 schema are unchanged; existing totals remain available without a migration.
-The Panel area remains `/panel/traffic`; its old page-view report is now in
-**Verkeer (deprecated)** at `/panel/traffic-deprecated`. Do not install the old
-plugin alongside this one: its reporting and collection code are already included.
+The Panel area is **Verkeer** at `/panel/traffic`. The former
+`/panel/traffic-deprecated` route redirects there. Do not install the former
+site-specific plugin alongside this one: its collection code is already included.
 
 In multi-stage Docker builds, copy the Composer-installed plugin from the
 dependencies stage into the runtime image. Do not rely on an ignored local copy:
@@ -106,11 +115,11 @@ npm test
 
 Tests use fictional records and isolated temporary storage, not production data.
 Browser tests exercise the real Kirby Panel at desktop and phone widths.
-CI runs PHP 8.4 and 8.5. Published versions use `v0.1.x` tags.
+CI runs PHP 8.4 and 8.5. Published versions use semantic version tags.
 ## Search Console and global SEO settings
 
 Google Search Console charts and the global SEO sidebar editor are provided by
 [`timfeskens/kirby-seo`](https://github.com/timfeskens/kirby-seo), not this plugin.
-The SEO plugin owns `/panel/traffic` and works without this legacy plugin.
-This plugin only adds **Verkeer (deprecated)** at `/panel/traffic-deprecated`
-and preserves the existing cookie-free page-view/UTM collection and SQLite data.
+Use SEO plugin v0.3.0+ alongside Traffic v0.2.0+: its Google dashboard moves to
+`/panel/search-console`, while this plugin owns `/panel/traffic`. Upgrade both
+together to avoid a Panel route conflict. Both plugins work independently.

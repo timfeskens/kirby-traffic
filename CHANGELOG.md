@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-12
+
+- Restore **Verkeer** at `/panel/traffic` without a deprecated label; redirect the former route.
+- Add a campaign URL generator with published-page selection, editable base URL and clipboard copying.
+- Preserve existing SQLite counters, privacy filters, host allowlist and retention.
+- Use alongside SEO v0.3.0+, which moves Search Console to its own route.
+
 ## 0.1.1 — 2026-10-29
 
 - Move the legacy page-view/UTM report to its own **Verkeer (deprecated)**

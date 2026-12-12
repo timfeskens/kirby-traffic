@@ -13,3 +13,9 @@
 .timfeskens-traffic-view th, .timfeskens-traffic-view td { padding: .85rem 1rem; text-align: left; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; min-width: 110px; }
 .timfeskens-traffic-view th { font-weight: 600; }
 .timfeskens-traffic-view .traffic-empty, .timfeskens-traffic-view .traffic-warning { padding: 1.25rem; background: var(--item-color-back); border-left: 3px solid var(--color-text-dimmed); line-height: 1.6; font-size: .9rem; }
+.timfeskens-traffic-view .traffic-generator { display: grid; gap: .75rem; }
+.timfeskens-traffic-view .traffic-generator-tags { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
+.timfeskens-traffic-view .traffic-generator-tags > div { display: grid; gap: .5rem; min-width: 0; }
+.timfeskens-traffic-view .traffic-generator label { font-size: .85rem; font-weight: 600; }
+.timfeskens-traffic-view .traffic-generator input, .timfeskens-traffic-view .traffic-generator select, .timfeskens-traffic-view .traffic-generator textarea { width: 100%; min-width: 0; padding: .75rem; background: var(--item-color-back); color: var(--color-text); border: 1px solid var(--color-border); border-radius: .25rem; font: inherit; }
+.timfeskens-traffic-view .traffic-generator :focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }

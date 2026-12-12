@@ -34,30 +34,41 @@ Kirby::plugin('timfeskens/traffic', [
         },
     ],
     'areas' => [
-        'traffic-deprecated' => function () {
+        'traffic' => function () {
             return [
-                'label' => 'Verkeer (deprecated)',
+                'label' => 'Verkeer',
                 'icon' => 'chart',
                 'menu' => Traffic::isAdmin(kirby()->user()),
-                'link' => 'traffic-deprecated',
+                'link' => 'traffic',
                 'views' => [[
-                    'pattern' => 'traffic-deprecated/(:num?)',
+                    'pattern' => 'traffic/(:num?)',
                     'action' => function ($days = '30') {
                         if (!Traffic::isAdmin(kirby()->user())) {
                             throw new PermissionException('Alleen beheerders kunnen verkeersgegevens bekijken.');
                         }
                         return [
                             'component' => 'timfeskens-traffic-view',
-                            'title' => 'Verkeer (deprecated)',
-                            'props' => ['report' => Traffic::report(
+                            'title' => 'Verkeer',
+                            'props' => ['baseUrl' => kirby()->site()->url(), 'report' => Traffic::report(
                                 kirby()->root('logs') . '/traffic/views.sqlite',
                                 (int)$days,
                                 kirby()->option('timfeskens.traffic.timezone', 'Europe/Amsterdam')
                             )],
                         ];
                     },
+                ], [
+                    'pattern' => 'traffic-deprecated/(:num?)',
+                    'action' => fn ($days = null) => \Kirby\Panel\Panel::go('traffic' . ($days ? '/' . $days : '')),
                 ]],
             ];
         },
     ],
+    'api' => ['routes' => [[
+        'pattern' => 'traffic/pages',
+        'method' => 'GET',
+        'action' => function () {
+            if (!Traffic::isAdmin(kirby()->user())) throw new PermissionException();
+            return kirby()->site()->index()->published()->filter(fn ($page) => $page->permissions()->can('read') && !$page->isErrorPage())->values(fn ($page) => ['text' => $page->title()->value(), 'value' => $page->url()]);
+        },
+    ]]],
 ]);
