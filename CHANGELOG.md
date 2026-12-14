@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — Unreleased
+
+- Require Kirby 6.0.2 or newer and port the Traffic Panel view to Vue 3.
+- Keep the existing SQLite database, reporting routes and campaign links.
+
 ## 0.3.0 — 2026-12-12
 
 - Share request tracking with explicitly configured redirect routes.

@@ -1,7 +1,8 @@
 # Kirby Traffic
 
-Cookie-free page-view and UTM reports in Kirby 5 Panel. Independent of any SEO
-plugin or analytics service. MIT licensed; PHP 8.4+, PDO SQLite, Kirby 5.6.1+.
+Cookie-free page-view and UTM reports in the Kirby 6 Panel. Independent of any SEO
+plugin or analytics service. MIT licensed; PHP 8.4+, PDO SQLite, Kirby 6.0.2+.
+Use v0.3.0 for Kirby 5.
 The Panel area is called **Verkeer** and currently uses Dutch labels.
 
 ## Install
@@ -13,7 +14,7 @@ Add this VCS repository to your project's `composer.json`:
   "repositories": [
     {"type": "vcs", "url": "https://github.com/timfeskens/kirby-traffic"}
   ],
-  "require": {"timfeskens/kirby-traffic": "^0.2"}
+  "require": {"timfeskens/kirby-traffic": "^0.4"}
 }
 ```
 

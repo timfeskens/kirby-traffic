@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Kirby\Cms\App as Kirby;
+use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
 use TimFeskens\Traffic\Traffic;
 
@@ -37,7 +38,7 @@ Kirby::plugin('timfeskens/traffic', [
                     'pattern' => 'traffic/(:num?)',
                     'action' => function ($days = '30') {
                         if (!Traffic::isAdmin(kirby()->user())) {
-                            throw new PermissionException('Alleen beheerders kunnen verkeersgegevens bekijken.');
+                            throw new PermissionException(message: 'Alleen beheerders kunnen verkeersgegevens bekijken.');
                         }
                         return [
                             'component' => 'timfeskens-traffic-view',
@@ -63,8 +64,8 @@ Kirby::plugin('timfeskens/traffic', [
             if (!Traffic::isAdmin(kirby()->user())) throw new PermissionException();
             $value = kirby()->request()->get('value');
             $page = is_string($value) && str_starts_with($value, 'page://') ? kirby()->page($value) : null;
-            if (!$page || !$page->isPublished() || $page->isErrorPage() || !$page->permissions()->can('read')) {
-                throw new \Kirby\Exception\InvalidArgumentException('Kies een gepubliceerde pagina.');
+            if (!$page || !$page->isPublished() || $page->isErrorPage() || !$page->guards()->isAvailable('read')) {
+                throw new InvalidArgumentException(message: 'Kies een gepubliceerde pagina.');
             }
             return ['url' => $page->url()];
         },

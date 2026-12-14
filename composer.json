@@ -7,11 +7,15 @@
     "php": "^8.4",
     "ext-pdo": "*",
     "ext-pdo_sqlite": "*",
-    "getkirby/cms": "^5.6.1",
+    "getkirby/cms": "^6.0.2",
     "getkirby/composer-installer": "^1.2"
   },
   "autoload": {"psr-4": {"TimFeskens\\Traffic\\": "src/"}},
-  "extra": {"installer-name": "timfeskens-traffic", "kirby-cms-path": "kirby"},
+  "extra": {
+    "installer-name": "timfeskens-traffic",
+    "kirby-cms-path": "kirby",
+    "kirby": {"compatible": "^6.0.2"}
+  },
   "config": {"allow-plugins": {"getkirby/composer-installer": true}, "sort-packages": true},
   "scripts": {
     "test": "php tests/run.php",
